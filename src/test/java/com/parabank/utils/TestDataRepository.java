@@ -25,6 +25,8 @@ public class TestDataRepository {
 
     private final static double[] LOAN_DATA = {2999.00, 3500.00, 5001.00};
 
+    private final static String[] UPDATE_FIELDS= {"firstName", "lastName", "city","address", "state", "zipCode", "phoneNumber"};
+
     public static Double getAmount(String transactionName){
         if(!TRANSACTIONS_DATA.containsKey(transactionName)){
             throw new InvalidTestDataException("Transaction" + transactionName + "was not found in TestDataRepository");
@@ -48,4 +50,5 @@ public class TestDataRepository {
         }
         return data;
     }
+
 }
