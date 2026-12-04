@@ -21,10 +21,10 @@ public class UpdateProfilePage extends BaseProfileInfoPage {
         return new UpdateProfileSuccessPage(page);
     }
 
-    protected UpdateProfileSuccessPage updateProfileField(User user, String fieldName) {
+   public UpdateProfileSuccessPage updateProfileField(User user, String fieldName) {
         Locator field;
         String value;
-
+       page.waitForLoadState(LoadState.NETWORKIDLE);
         switch(fieldName){
             case "firstName" -> {field = firstNameField; value = user.getFirstName();}
             case "lastName" -> {field = lastNameField; value = user.getLastName();}
@@ -33,7 +33,7 @@ public class UpdateProfilePage extends BaseProfileInfoPage {
             case "state" -> {field = stateField; value = user.getState();}
             case "zipCode" -> {field = zipCodeField; value = user.getZipCode();}
             case "phoneNumber" -> {field = phoneNumberField; value = user.getPhoneNumber();}
-            default -> throw new InvalidTestDataException("Invalid field name. Try again" + fieldName);
+            default -> throw new InvalidTestDataException("Invalid field name. Try again " + fieldName);
             }
         safeFill(field,value);
         safeClick(updateProfileButton);
