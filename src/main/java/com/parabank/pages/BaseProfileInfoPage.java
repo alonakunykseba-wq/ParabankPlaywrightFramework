@@ -5,13 +5,13 @@ import com.microsoft.playwright.Page;
 import com.parabank.models.ui.User;
 
 public abstract class BaseProfileInfoPage extends BasePage{
-    private final Locator firstNameField;
-    private final Locator lastNameField;
-    private final Locator addressField;
-    private final Locator cityField;
-    private final Locator stateField;
-    private final Locator zipCodeField;
-    private final Locator phoneNumberField;
+    protected final Locator firstNameField;
+    protected final Locator lastNameField;
+    protected final Locator addressField;
+    protected final Locator cityField;
+    protected final Locator stateField;
+    protected final Locator zipCodeField;
+    protected final Locator phoneNumberField;
 
     public BaseProfileInfoPage(Page page) {
         super(page);

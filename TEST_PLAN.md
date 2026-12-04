@@ -124,9 +124,9 @@ critical end-to-end user journeys.
 
 ## Module 6: Customer Profile Management
 
-* **Test 15 (UI):** "customerContactInfoUpdateShouldBeSuccessful"
+* **Test 15 (UI):** "customerFullContactInfoUpdateShouldBeSuccessful"
     * **Goal:** Update customer contact info in the UI and verify the success message.
-* **Test 16 (Hybrid):** "profileUpdateViaUiShouldPersistInBackendDatabase"
+* **Test 16 (Hybrid):** "partialProfileUpdateViaUiShouldPersistInBackendDatabase"
     * **Goal:** Update customer info via UI -> Call API to fetch customer info -> Assert the API returns the updated
       data.
 
