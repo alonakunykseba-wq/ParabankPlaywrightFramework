@@ -21,21 +21,19 @@ public class UpdateProfilePage extends BaseProfileInfoPage {
         return new UpdateProfileSuccessPage(page);
     }
 
-   public UpdateProfileSuccessPage updateProfileField(User user, String fieldName) {
-        Locator field;
-        String value;
+   public UpdateProfileSuccessPage updateProfileField(String value, String fieldName) {
        page.waitForLoadState(LoadState.NETWORKIDLE);
-        switch(fieldName){
-            case "firstName" -> {field = firstNameField; value = user.getFirstName();}
-            case "lastName" -> {field = lastNameField; value = user.getLastName();}
-            case "city" -> {field = cityField; value = user.getCity();}
-            case "address" -> {field = addressField; value = user.getAddress();}
-            case "state" -> {field = stateField; value = user.getState();}
-            case "zipCode" -> {field = zipCodeField; value = user.getZipCode();}
-            case "phoneNumber" -> {field = phoneNumberField; value = user.getPhoneNumber();}
+       Locator fieldNameLocator = switch(fieldName){
+            case "firstName" -> firstNameField;
+            case "lastName" ->  lastNameField;
+            case "city" -> cityField;
+            case "address" -> addressField;
+            case "state" -> stateField;
+            case "zipCode" -> zipCodeField;
+            case "phoneNumber" -> phoneNumberField;
             default -> throw new InvalidTestDataException("Invalid field name. Try again " + fieldName);
-            }
-        safeFill(field,value);
+            };
+        safeFill(fieldNameLocator,value);
         safeClick(updateProfileButton);
         return new UpdateProfileSuccessPage(page);
     }

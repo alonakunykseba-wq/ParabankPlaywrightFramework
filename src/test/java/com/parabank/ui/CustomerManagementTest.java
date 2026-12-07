@@ -65,10 +65,10 @@ public class CustomerManagementTest extends BaseUITestWithRegistration {
     public void partialProfileUpdateViaUiShouldPersistInBackendDatabase() throws JsonProcessingException {
         Map.Entry<String, String> updatedData = TestDataRepository.getRandomUpdatedField(updatedUser);
         String field = updatedData.getKey();
-        String expectedValue = updatedData.getValue();
+        String value = updatedData.getValue();
         String successMessage = mainPage
                 .openUpdateProfilePage()
-                .updateProfileField(updatedUser, field)
+                .updateProfileField(value, field)
                 .getUpdateProfileResultTitle();
         assertEquals(successMessage.toLowerCase(),("profile updated"));
         APIResponse loginResponse = new LoginApiService(request)
@@ -78,6 +78,6 @@ public class CustomerManagementTest extends BaseUITestWithRegistration {
                 .getCustomerDetailsWithSession(customerId);
         String actualValue = JacksonUtil.deserialize(customerDetailsResponseRaw, CustomerDetailsResponse.class)
                 .getFieldValue(field);
-       assertEquals(actualValue,expectedValue, "The actual value mismatch. The expected value: " + expectedValue);
+       assertEquals(actualValue,value, "The actual value mismatch. The expected value: " + value);
     }
 }
