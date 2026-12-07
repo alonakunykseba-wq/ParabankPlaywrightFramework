@@ -14,11 +14,11 @@ import org.testng.annotations.Test;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 public class LoginTest extends BaseUITestWithRegistration {
+    private LoginPage loginPage;
 
-    @BeforeMethod
+    @BeforeMethod (alwaysRun = true)
     private void setPreconditions() {
-        MainPage overviewPage = new MainPage(PlaywrightFactory.getPage());
-        overviewPage.submitLogOut();
+        loginPage = new MainPage(PlaywrightFactory.getPage()).submitLogOut();
     }
 
     @DataProvider(name ="invalidLoginCredentials")
@@ -32,7 +32,7 @@ public class LoginTest extends BaseUITestWithRegistration {
             Expected Result: The user is redirected to the Accounts Overview page and the Welcome banner is displayed.
             """)
     public void userWithValidCredentialsShouldBeAbleToLogin() {
-        MainPage mainPage = new LoginPage(PlaywrightFactory.getPage())
+        MainPage mainPage = loginPage
                 .loginWithValidCredentials(getRegisteredUser().getUsername(), getRegisteredUser().getPassword());
         String fullName = getRegisteredUser().getFirstName() + " " + getRegisteredUser().getLastName();
         assertThat(mainPage.welcomeUserLocator())
@@ -49,8 +49,7 @@ public class LoginTest extends BaseUITestWithRegistration {
         String expectedMessage= "The username and password could not be verified.";
         String username = usernamePlaceholder.replace("[VALID_USER]", getRegisteredUser().getUsername());
         String password = passwordPlaceholder.replace("[VALID_PASSWORD]", getRegisteredUser().getPassword());
-        LoginPage loginPage = new LoginPage(PlaywrightFactory.getPage())
-                .loginWithInvalidCredentials(username, password);
+        loginPage.loginWithInvalidCredentials(username, password);
         assertThat(loginPage.errorTitleLocator())
                 .hasText("Error!");
         assertThat(loginPage.errorMessageLocator())

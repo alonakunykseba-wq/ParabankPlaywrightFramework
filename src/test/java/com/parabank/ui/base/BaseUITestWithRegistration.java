@@ -18,8 +18,8 @@ public class BaseUITestWithRegistration extends BaseUITest {
         return threadUser.get();
     }
 
-    @BeforeMethod
-    public void setupTestState() {
+    @BeforeMethod (alwaysRun = true)
+    public void userRegistrationPrecondition() {
         User user = DataGenerator.generateRandomUser();
         threadUser.set(user);
         LoginPage loginPage = new LoginPage(PlaywrightFactory.getPage());

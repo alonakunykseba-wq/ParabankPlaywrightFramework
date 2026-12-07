@@ -15,6 +15,7 @@
             <class name="com.parabank.ui.TransactionsTest"/>
             <class name="com.parabank.api.AccountManagementApiTest"/>
             <class name="com.parabank.ui.LoanTest"/>
+            <class name="com.parabank.ui.CustomerManagementTest"/>
         </classes>
     </test>
 </suite>
