@@ -19,13 +19,13 @@ import static com.parabank.setup.PlaywrightFactory.getPage;
 public class BaseUITest {
 
     @BeforeMethod(alwaysRun = true)
-    public void beforeMethod() {
+    public void testSetup() {
         PlaywrightFactory.initBrowser(ConfigurationManager.getProperty("browser"));
     }
 
 
     @AfterMethod(alwaysRun = true)
-    public void afterMethod(ITestResult result) {
+    public void testTeardown(ITestResult result) {
         try {
             if (result.getStatus() == ITestResult.FAILURE) {
                 try {

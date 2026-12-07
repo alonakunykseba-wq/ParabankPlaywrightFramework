@@ -12,6 +12,7 @@ import com.parabank.pages.NewAccountPage;
 import com.parabank.pages.OpenAccountSuccessPage;
 import com.parabank.utils.api.JacksonUtil;
 import io.qameta.allure.Description;
+import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -19,14 +20,21 @@ import static org.testng.Assert.*;
 
 public class AccountManagementTest extends BaseUITestWithRegistration {
 
+    private MainPage mainPage;
+    private NewAccountPage newAccountPage;
+
+    @BeforeMethod(alwaysRun = true)
+    public void accountTestSetup() {
+        mainPage = new MainPage(PlaywrightFactory.getPage());
+        newAccountPage = mainPage.openNewAccountPage();
+    }
+
     @Test(description = "TC-05: A new checking account should be successfully opened and return an ID")
     @Description("""
             Verifies that a user can successfully open a new Checking account.
             Expected Result: The account is opened successfully, and a dynamically generated numeric Account ID is displayed to the user.
             """)
     public void newCheckingAccountShouldBeSuccessfullyOpened() {
-        MainPage mainPage = new MainPage(PlaywrightFactory.getPage());
-        NewAccountPage newAccountPage = mainPage.openNewAccountPage();
         OpenAccountSuccessPage successPage = newAccountPage.openNewAccount("checking");
         assertThat(successPage.successHeadingLocator())
                 .isVisible();
@@ -43,8 +51,6 @@ public class AccountManagementTest extends BaseUITestWithRegistration {
             """)
     public void newSavingsAccountShouldAppearInOverviewWithCorrectBalance() {
         String expectedBalance = "$100.00";
-        MainPage mainPage = new MainPage(PlaywrightFactory.getPage());
-        NewAccountPage newAccountPage = mainPage.openNewAccountPage();
         OpenAccountSuccessPage successPage = newAccountPage.openNewAccount("savings");
         int savingsAccount = successPage.getAccountNumber();
         AccountsOverviewPage accountsOverview = mainPage.openAccountsOverview();
@@ -60,8 +66,7 @@ public class AccountManagementTest extends BaseUITestWithRegistration {
              Expected Result: The API responds with a 200 OK and the expected JSON structure containing valid ID, Customer ID, Account Type, and Balance fields.
             """)
     public void accountDetailsSchemaShouldMatchExpectations() throws JsonProcessingException {
-        AccountsOverviewPage accountsOverview = new MainPage(PlaywrightFactory.getPage()).openAccountsOverview();
-        int accountId = accountsOverview.getDefaultAccountId();
+        int accountId = mainPage.openAccountsOverview().getDefaultAccountId();
         AccountApiService accountApi = new AccountApiService(PlaywrightFactory.getPage().context().request());
         APIResponse response = accountApi.getAccountDetailsWithSession(accountId);
         assertEquals(response.status(), 200, "The returned code is not as expected");

@@ -36,7 +36,7 @@ public class MainPage extends BasePage {
     }
 
     public Locator welcomeUserLocator() {
-        return page.locator("p.smallText");
+       return page.locator("p.smallText");
     }
 
     public AccountsOverviewPage openAccountsOverview() {

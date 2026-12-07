@@ -1,6 +1,7 @@
 package com.parabank.ui;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.microsoft.playwright.APIRequestContext;
 import com.microsoft.playwright.APIResponse;
 import com.parabank.apiservices.AccountApiService;
 import com.parabank.pages.*;
@@ -10,6 +11,7 @@ import com.parabank.ui.base.BaseUITestWithRegistration;
 import com.parabank.models.api.AccountDetailsResponse;
 import com.parabank.utils.TestDataRepository;
 import com.parabank.utils.api.JacksonUtil;
+import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 import io.qameta.allure.Description;
 
@@ -18,6 +20,20 @@ import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertTrue;
 
 public class TransactionsTest extends BaseUITestWithRegistration {
+    private MainPage mainPage;
+    private APIRequestContext request;
+    private AccountApiService accountApiService;
+    private int checkingAccountNumber;
+
+    @BeforeMethod (alwaysRun = true)
+    public void transactionTestSetup() {
+        mainPage = new MainPage(PlaywrightFactory.getPage());
+        request = PlaywrightFactory.getPage().context().request();
+        accountApiService = new AccountApiService(request);
+        checkingAccountNumber = mainPage
+                .openAccountsOverview()
+                .getDefaultAccountId();
+    }
 
     @Test(description = "TC-09 (UI): Transferring funds between checking and savings accounts should succeed")
     @Description("""
@@ -26,10 +42,6 @@ public class TransactionsTest extends BaseUITestWithRegistration {
             """)
     public void fundsTransferBetweenAccountsShouldBeSuccessful() {
         double transferAmount = TestDataRepository.getAmount("transferAmount");
-        MainPage mainPage = new MainPage(PlaywrightFactory.getPage());
-        int checkingAccountNumber = mainPage
-                .openAccountsOverview()
-                .getDefaultAccountId();
         int savingsAccountNumber = mainPage
                 .openNewAccountPage()
                 .openNewAccount("SAVINGS")
@@ -46,20 +58,16 @@ public class TransactionsTest extends BaseUITestWithRegistration {
             """)
     public void billPaymentViaApiShouldDeductCorrectAmountFromUiBalance() throws JsonProcessingException {
         double billAmount = TestDataRepository.getAmount("billAmount");
-        MainPage mainPage = new MainPage(PlaywrightFactory.getPage());
-        int defaultAccountId = mainPage
-                .openAccountsOverview()
-                .getDefaultAccountId();
-        AccountApiService accountApiService = new AccountApiService(PlaywrightFactory.getPage().context().request());
-        APIResponse accountDetailsResponseRaw = accountApiService.getAccountDetailsWithSession(defaultAccountId);
+        APIResponse accountDetailsResponseRaw = accountApiService.getAccountDetailsWithSession(checkingAccountNumber);
         AccountDetailsResponse accountDetails = JacksonUtil.deserialize(accountDetailsResponseRaw, AccountDetailsResponse.class);
         double accountBalanceBeforeBill = accountDetails.getBalance();
-        APIResponse payBillResponse = accountApiService.payBillWithSession(defaultAccountId, billAmount);
+        APIResponse payBillResponse = accountApiService.payBillWithSession(checkingAccountNumber, billAmount);
         assertEquals(payBillResponse.status(), 200);
         double accountBalanceAfterBill = mainPage
                 .openAccountsOverview()
-                .getAccountBalanceForAccount(defaultAccountId);
-        assertEquals(accountBalanceAfterBill, (accountBalanceBeforeBill - billAmount), "account balance in web doesn't reflect bill amount deduction");
+                .getAccountBalanceForAccount(checkingAccountNumber);
+        assertEquals(
+                accountBalanceAfterBill, (accountBalanceBeforeBill - billAmount), "account balance mismatch");
     }
 
     // The test is currently disabled because the call returns 200 instead of 400
@@ -72,17 +80,12 @@ public class TransactionsTest extends BaseUITestWithRegistration {
 
     public void negativeTransferAmountShouldBeRejectedWithBadRequest() {
         double transferAmount = TestDataRepository.getAmount("transferNegativeAmount");
-        MainPage mainPage = new MainPage(PlaywrightFactory.getPage());
-        int checkingAccountId = mainPage
-                .openAccountsOverview()
-                .getDefaultAccountId();
         OpenAccountSuccessPage successPage = mainPage
                 .openNewAccountPage()
                 .openNewAccount("savings");
         int savingsAccountId = successPage.getAccountNumber();
-        AccountApiService accountApiService = new AccountApiService(PlaywrightFactory.getPage().context().request());
         APIResponse transferResponse = accountApiService
-                .postTransferWithSession(checkingAccountId, savingsAccountId, transferAmount);
+                .postTransferWithSession(checkingAccountNumber, savingsAccountId, transferAmount);
         assertEquals(transferResponse.status(), 400, "The status code is not as expected");
         assertTrue(transferResponse.text().contains("Status 400 – Bad Request"), "Response text mismatch:" + transferResponse.text());
     }
@@ -95,17 +98,15 @@ public class TransactionsTest extends BaseUITestWithRegistration {
             """)
     void apiDepositShouldCorrectlyIncreaseAccountBalance() throws JsonProcessingException {
         double depositAmount = TestDataRepository.getAmount("depositAmount");
-        AccountsOverviewPage overview = new MainPage(PlaywrightFactory.getPage()).openAccountsOverview();
-        int checkingAccountId = overview.getDefaultAccountId();
-        double initialBalance = overview.getAccountBalanceForAccount(checkingAccountId);
-        AccountApiService accountApiService = new AccountApiService(PlaywrightFactory.getPage().context().request());
-        APIResponse depositResponse = accountApiService.postDepositWithSession(checkingAccountId, depositAmount);
+        AccountsOverviewPage overview = mainPage.openAccountsOverview();
+        double initialBalance = overview.getAccountBalanceForAccount(checkingAccountNumber);
+        APIResponse depositResponse = accountApiService.postDepositWithSession(checkingAccountNumber, depositAmount);
         assertEquals(depositResponse.status(), 200, "Status code mismatch: 200 is expected");
         assertTrue(depositResponse.text().contains("Successfully deposited"), "Response text mismatch");
         assertTrue(depositResponse.text().contains(String.valueOf(depositAmount)), "Response text mismatch in depositAmount value");
-        assertTrue(depositResponse.text().contains(String.valueOf(checkingAccountId)), "Response text mismatch in account Id");
-        APIResponse accountDetailsResponseRaw = accountApiService.getAccountDetailsWithSession(checkingAccountId);
-        AccountDetailsResponse accountDetailsResponseJson = JacksonUtil.deserialize(accountDetailsResponseRaw,AccountDetailsResponse.class);
+        assertTrue(depositResponse.text().contains(String.valueOf(checkingAccountNumber)), "Response text mismatch in account Id");
+        APIResponse accountDetailsResponseRaw = accountApiService.getAccountDetailsWithSession(checkingAccountNumber);
+        AccountDetailsResponse accountDetailsResponseJson = JacksonUtil.deserialize(accountDetailsResponseRaw, AccountDetailsResponse.class);
         assertEquals(accountDetailsResponseJson.getBalance(), initialBalance + depositAmount, "Account balance mismatch");
     }
 }
