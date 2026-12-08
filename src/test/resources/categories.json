@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Environment / Configuration Issues",
+    "matchedStatuses": ["broken"],
+    "traceRegex": ".*ConfigurationException.*"
+  },
+  {
+    "name": "Test Data Setup Issues",
+    "matchedStatuses": ["broken"],
+    "traceRegex": ".*InvalidTestDataException.*"
+  },
+  {
+    "name": "Application Timeouts",
+    "matchedStatuses": ["broken"],
+    "traceRegex": ".*PageTimeoutException.*"
+  }
+]
