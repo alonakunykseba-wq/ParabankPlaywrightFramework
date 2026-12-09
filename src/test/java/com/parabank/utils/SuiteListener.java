@@ -4,6 +4,12 @@ import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testng.ISuite;
 import org.testng.ISuiteListener;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 
 public class SuiteListener implements ISuiteListener {
@@ -33,7 +39,17 @@ public class SuiteListener implements ISuiteListener {
     }
 
     @Override
+
     public void onFinish(ISuite suite){
+        try {
+            Path source = Paths.get("src/test/resources/categories.json");
+            Path destination = Paths.get("target/allure-results/categories.json");
+            if (Files.exists(source) && (Files.exists(destination.getParent()))){
+                Files.copy(source, destination, StandardCopyOption.REPLACE_EXISTING);
+            }
+        }catch(IOException e){
+            System.out.println("[ERROR] Failed to copy allure results file!");
+        }
         if(parabankContainer != null){
             parabankContainer.stop();
             System.out.println("[INFO] Parabank Docker container stopped successfully!");

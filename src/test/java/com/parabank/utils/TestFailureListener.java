@@ -11,7 +11,6 @@ public class TestFailureListener  implements ITestListener, IConfigurationListen
         Page page = PlaywrightFactory.getPage();
         if (page != null) {
             try {
-                // Save screenshot with timestamp to avoid overwrites
                 String path = "target/screenshots/" + result.getName() + "_" + System.currentTimeMillis() + ".png";
                 page.screenshot(new Page.ScreenshotOptions()
                         .setPath(Paths.get(path))
@@ -26,6 +25,7 @@ public class TestFailureListener  implements ITestListener, IConfigurationListen
     public void onTestFailure(ITestResult result) {
         takeScreenshot(result);
     }
+
     @Override
     public void onConfigurationFailure(ITestResult result) {
         takeScreenshot(result);
