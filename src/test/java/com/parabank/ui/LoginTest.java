@@ -15,10 +15,14 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 
 public class LoginTest extends BaseUITestWithRegistration {
     private LoginPage loginPage;
+    private String password;
+    private String username;
 
     @BeforeMethod (alwaysRun = true)
     private void setPreconditions() {
         loginPage = new MainPage(PlaywrightFactory.getPage()).submitLogOut();
+        username = getRegisteredUser().getUsername();
+        password = getRegisteredUser().getPassword();
     }
 
     @DataProvider(name ="invalidLoginCredentials")
@@ -33,7 +37,7 @@ public class LoginTest extends BaseUITestWithRegistration {
             """)
     public void userWithValidCredentialsShouldBeAbleToLogin() {
         MainPage mainPage = loginPage
-                .loginWithValidCredentials(getRegisteredUser().getUsername(), getRegisteredUser().getPassword());
+                .loginWithValidCredentials(username, password);
         String fullName = getRegisteredUser().getFirstName() + " " + getRegisteredUser().getLastName();
         assertThat(mainPage.welcomeUserLocator())
                 .containsText(fullName);
@@ -47,9 +51,9 @@ public class LoginTest extends BaseUITestWithRegistration {
             """)
    public void loginWithInvalidCredentialsShouldFail(String usernamePlaceholder, String passwordPlaceholder){
         String expectedMessage= "The username and password could not be verified.";
-        String username = usernamePlaceholder.replace("[VALID_USER]", getRegisteredUser().getUsername());
-        String password = passwordPlaceholder.replace("[VALID_PASSWORD]", getRegisteredUser().getPassword());
-        loginPage.loginWithInvalidCredentials(username, password);
+        String testUsername = usernamePlaceholder.replace("[VALID_USER]", username);
+        String testPassword = passwordPlaceholder.replace("[VALID_PASSWORD]", password);
+        loginPage.loginWithInvalidCredentials(testUsername, testPassword);
         assertThat(loginPage.errorTitleLocator())
                 .hasText("Error!");
         assertThat(loginPage.errorMessageLocator())

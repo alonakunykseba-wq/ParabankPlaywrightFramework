@@ -10,12 +10,11 @@ import com.parabank.pages.AccountsOverviewPage;
 import com.parabank.pages.MainPage;
 import com.parabank.pages.NewAccountPage;
 import com.parabank.pages.OpenAccountSuccessPage;
-import com.parabank.utils.api.JacksonUtil;
 import io.qameta.allure.Description;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
-
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static com.parabank.utils.api.JacksonUtil.deserialize;
 import static org.testng.Assert.*;
 
 public class AccountManagementTest extends BaseUITestWithRegistration {
@@ -70,7 +69,7 @@ public class AccountManagementTest extends BaseUITestWithRegistration {
         AccountApiService accountApi = new AccountApiService(PlaywrightFactory.getPage().context().request());
         APIResponse response = accountApi.getAccountDetailsWithSession(accountId);
         assertEquals(response.status(), 200, "The returned code is not as expected");
-        AccountDetailsResponse accountDetailsResponse = JacksonUtil.deserialize(response, AccountDetailsResponse.class);
+        AccountDetailsResponse accountDetailsResponse = deserialize(response, AccountDetailsResponse.class);
         assertTrue(accountDetailsResponse.getId() > 0);
         assertTrue(accountDetailsResponse.getCustomerId() > 0);
         assertFalse(accountDetailsResponse.getType().isEmpty());

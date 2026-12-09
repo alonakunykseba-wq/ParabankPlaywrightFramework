@@ -13,7 +13,6 @@ import com.parabank.setup.PlaywrightFactory;
 import com.parabank.ui.base.BaseUITestWithRegistration;
 import com.parabank.utils.DataGenerator;
 import com.parabank.utils.TestDataRepository;
-import com.parabank.utils.api.JacksonUtil;
 import io.qameta.allure.Description;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -21,6 +20,7 @@ import org.testng.annotations.Test;
 import java.util.Map;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static com.parabank.utils.api.JacksonUtil.deserialize;
 import static org.testng.Assert.assertEquals;
 
 
@@ -73,10 +73,10 @@ public class CustomerManagementTest extends BaseUITestWithRegistration {
         assertEquals(successMessage.toLowerCase(),("profile updated"));
         APIResponse loginResponse = new LoginApiService(request)
                 .login(user.getUsername(), user.getPassword());
-        int customerId = JacksonUtil.deserialize(loginResponse, CustomerDetailsResponse.class).getId();
+        int customerId = deserialize(loginResponse, CustomerDetailsResponse.class).getId();
         APIResponse customerDetailsResponseRaw = new CustomersApiService(request)
                 .getCustomerDetailsWithSession(customerId);
-        String actualValue = JacksonUtil.deserialize(customerDetailsResponseRaw, CustomerDetailsResponse.class)
+        String actualValue = deserialize(customerDetailsResponseRaw, CustomerDetailsResponse.class)
                 .getFieldValue(field);
        assertEquals(actualValue,value, "The actual value mismatch. The expected value: " + value);
     }
