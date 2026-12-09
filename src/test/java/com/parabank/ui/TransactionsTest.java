@@ -10,12 +10,12 @@ import com.parabank.ui.base.BaseUITestWithRegistration;
 
 import com.parabank.models.api.AccountDetailsResponse;
 import com.parabank.utils.TestDataRepository;
-import com.parabank.utils.api.JacksonUtil;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 import io.qameta.allure.Description;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static com.parabank.utils.api.JacksonUtil.deserialize;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertTrue;
 
@@ -59,7 +59,7 @@ public class TransactionsTest extends BaseUITestWithRegistration {
     public void billPaymentViaApiShouldDeductCorrectAmountFromUiBalance() throws JsonProcessingException {
         double billAmount = TestDataRepository.getAmount("billAmount");
         APIResponse accountDetailsResponseRaw = accountApiService.getAccountDetailsWithSession(checkingAccountNumber);
-        AccountDetailsResponse accountDetails = JacksonUtil.deserialize(accountDetailsResponseRaw, AccountDetailsResponse.class);
+        AccountDetailsResponse accountDetails = deserialize(accountDetailsResponseRaw, AccountDetailsResponse.class);
         double accountBalanceBeforeBill = accountDetails.getBalance();
         APIResponse payBillResponse = accountApiService.payBillWithSession(checkingAccountNumber, billAmount);
         assertEquals(payBillResponse.status(), 200);
@@ -106,7 +106,7 @@ public class TransactionsTest extends BaseUITestWithRegistration {
         assertTrue(depositResponse.text().contains(String.valueOf(depositAmount)), "Response text mismatch in depositAmount value");
         assertTrue(depositResponse.text().contains(String.valueOf(checkingAccountNumber)), "Response text mismatch in account Id");
         APIResponse accountDetailsResponseRaw = accountApiService.getAccountDetailsWithSession(checkingAccountNumber);
-        AccountDetailsResponse accountDetailsResponseJson = JacksonUtil.deserialize(accountDetailsResponseRaw, AccountDetailsResponse.class);
+        AccountDetailsResponse accountDetailsResponseJson = deserialize(accountDetailsResponseRaw, AccountDetailsResponse.class);
         assertEquals(accountDetailsResponseJson.getBalance(), initialBalance + depositAmount, "Account balance mismatch");
     }
 }

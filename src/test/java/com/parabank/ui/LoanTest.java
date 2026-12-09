@@ -13,13 +13,13 @@ import com.parabank.pages.MainPage;
 import com.parabank.setup.PlaywrightFactory;
 import com.parabank.ui.base.BaseUITestWithRegistration;
 import com.parabank.utils.TestDataRepository;
-import com.parabank.utils.api.JacksonUtil;
 import io.qameta.allure.Description;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static com.parabank.utils.api.JacksonUtil.deserialize;
 import static org.testng.Assert.*;
 
 public class LoanTest extends BaseUITestWithRegistration {
@@ -57,7 +57,7 @@ public class LoanTest extends BaseUITestWithRegistration {
         assertEquals(loanRequestStatusPage.getLoanRequestStatus().trim(), "Approved", "Loan Request status mismatch");
         AccountApiService accountApiService = new AccountApiService(request);
         APIResponse loanAccountResponseRaw = accountApiService.getAccountDetailsWithSession(loanAccountId);
-        AccountDetailsResponse loanAccountResponseJson = JacksonUtil.deserialize(loanAccountResponseRaw, AccountDetailsResponse.class );
+        AccountDetailsResponse loanAccountResponseJson = deserialize(loanAccountResponseRaw, AccountDetailsResponse.class );
         assertEquals(loanAccountResponseJson.getType(), "LOAN", "Account type mismatch");
         assertEquals(loanAccountResponseJson.getBalance(), loanAmount, "Loan account balance mismatch");
     }
@@ -70,7 +70,7 @@ public class LoanTest extends BaseUITestWithRegistration {
             """)
     void loanRequestBeyondAvailableFundsShouldBeDenied(double loanAmount) throws JsonProcessingException {
         AccountApiService accountApiService = new AccountApiService(request);
-        AccountDetailsResponse loanAccountResponseJson = JacksonUtil.deserialize(
+        AccountDetailsResponse loanAccountResponseJson = deserialize(
                 accountApiService.getAccountDetailsWithSession(fromAccountId), AccountDetailsResponse.class);
         int customerId = loanAccountResponseJson.getCustomerId();
         LoanApiService loanApiService = new LoanApiService(request);
@@ -80,7 +80,7 @@ public class LoanTest extends BaseUITestWithRegistration {
                 .setDownPayment(loanAmount * 0.10)
                 .setFromAccountId(fromAccountId);
         APIResponse loanResponseRaw = loanApiService.postLoanRequestWithSession(loanRequest);
-        LoanResponseDenied loanResponseJson = JacksonUtil.deserialize(loanResponseRaw, LoanResponseDenied.class);
+        LoanResponseDenied loanResponseJson = deserialize(loanResponseRaw, LoanResponseDenied.class);
         assertFalse(loanResponseJson.isApproved(),  "Expected loan request status mismatch");
         assertNull(loanResponseJson.getAccountId(), "Loan account Id should be null");
     }
