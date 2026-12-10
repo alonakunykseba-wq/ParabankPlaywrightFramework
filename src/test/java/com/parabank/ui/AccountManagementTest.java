@@ -22,7 +22,7 @@ public class AccountManagementTest extends BaseUITestWithRegistration {
     private MainPage mainPage;
     private NewAccountPage newAccountPage;
 
-    @BeforeMethod(alwaysRun = true)
+    @BeforeMethod
     public void accountTestSetup() {
         mainPage = new MainPage(PlaywrightFactory.getPage());
         newAccountPage = mainPage.openNewAccountPage();

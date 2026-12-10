@@ -27,7 +27,7 @@ public class LoanTest extends BaseUITestWithRegistration {
     private APIRequestContext request;
     private int fromAccountId;
 
-    @BeforeMethod (alwaysRun = true)
+    @BeforeMethod
     public void setUpTest() {
         mainPage = new MainPage(PlaywrightFactory.getPage());
         request = PlaywrightFactory.getPage().context().request();

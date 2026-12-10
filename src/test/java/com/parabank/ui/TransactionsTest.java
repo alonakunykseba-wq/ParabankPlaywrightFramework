@@ -25,7 +25,7 @@ public class TransactionsTest extends BaseUITestWithRegistration {
     private AccountApiService accountApiService;
     private int checkingAccountNumber;
 
-    @BeforeMethod (alwaysRun = true)
+    @BeforeMethod
     public void transactionTestSetup() {
         mainPage = new MainPage(PlaywrightFactory.getPage());
         request = PlaywrightFactory.getPage().context().request();

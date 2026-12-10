@@ -17,7 +17,7 @@ public class RegistrationTest extends BaseUITest {
     private User user;
     private LoginPage loginPage;
 
-    @BeforeMethod (alwaysRun = true)
+    @BeforeMethod
     public void registrationTestSetup() {
         user = DataGenerator.generateRandomUser();
         loginPage = new LoginPage(PlaywrightFactory.getPage());

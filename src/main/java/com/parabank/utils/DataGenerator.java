@@ -5,6 +5,8 @@ import com.parabank.models.api.BillPayload;
 import com.parabank.models.ui.User;
 import net.datafaker.Faker;
 
+import java.util.UUID;
+
 public class DataGenerator {
     private static final ThreadLocal<Faker> fakerThread = ThreadLocal.withInitial(Faker::new);
 
@@ -24,7 +26,8 @@ public class DataGenerator {
                 .zipCode(randomAddress.getZipCode())
                 .phoneNumber(getFaker().phoneNumber().cellPhone())
                 .ssn(getFaker().idNumber().ssnValid())
-                .username(getFaker().name().firstName().toLowerCase() + getFaker().random().nextInt(10000, 99999))
+                .username(getFaker().name().firstName().toLowerCase().replaceAll("[^a-z]", "")
+                        + UUID.randomUUID().toString().substring(0, 6))
                 .password(ConfigurationManager.getProperty("defaultTestPassword"))
                 .build();
     }
