@@ -27,7 +27,7 @@ public class TransferFundsPage extends BasePage {
         return this;
     }
 
-    public Locator transferSuccessHeadingLocator(){
+    public final Locator transferSuccessHeadingLocator(){
         return page.getByRole(HEADING, LocatorUtil.name("Transfer Complete!"));
     }
 }

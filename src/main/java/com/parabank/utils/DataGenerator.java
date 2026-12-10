@@ -8,6 +8,8 @@ import net.datafaker.Faker;
 public class DataGenerator {
     private static final ThreadLocal<Faker> fakerThread = ThreadLocal.withInitial(Faker::new);
 
+    private DataGenerator(){}
+
     private static Faker getFaker() {
         return fakerThread.get();
     }
@@ -26,7 +28,7 @@ public class DataGenerator {
                 .password(ConfigurationManager.getProperty("defaultTestPassword"))
                 .build();
     }
-    public static Address generateRandomAddress(){
+    private static Address generateRandomAddress(){
         return Address.builder()
                 .street(getFaker().address().streetAddress())
                 .city(getFaker().address().city())

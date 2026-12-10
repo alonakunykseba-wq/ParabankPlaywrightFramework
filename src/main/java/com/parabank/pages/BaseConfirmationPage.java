@@ -4,7 +4,7 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 
 public abstract class BaseConfirmationPage extends BasePage{
-    protected final Locator accountIdLocator;
+    private final Locator accountIdLocator;
 
     public BaseConfirmationPage(Page page){
         super(page);

@@ -13,11 +13,11 @@ public class LoanRequestStatusPage extends BaseConfirmationPage{
         super(page);
     }
 
-    public Locator successHeadingLocator(){
+    public final Locator successHeadingLocator(){
         return page.getByRole(HEADING, LocatorUtil.name("Loan Request Processed"));
     }
 
-    public Locator loanRequestStatusLocator(){
+    private  Locator loanRequestStatusLocator(){
         return page.locator("tr")
                 .filter(new Locator.FilterOptions().setHasText("Status"))
                 .locator("td").nth(1);

@@ -43,7 +43,7 @@ public class RegistrationPage extends BaseProfileInfoPage {
         return this;
     }
 
-    public Locator signUpMessageLocator() {
+    public final Locator signUpMessageLocator() {
         return page.locator("h1.title");
     }
 
