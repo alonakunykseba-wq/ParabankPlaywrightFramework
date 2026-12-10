@@ -18,7 +18,7 @@ public class BaseUITestWithRegistration extends BaseUITest {
         return threadUser.get();
     }
 
-    @BeforeMethod (alwaysRun = true)
+    @BeforeMethod
     public void userRegistrationPrecondition() {
         User user = DataGenerator.generateRandomUser();
         threadUser.set(user);
@@ -30,7 +30,7 @@ public class BaseUITestWithRegistration extends BaseUITest {
         assertThat(mainPage.welcomeMessageLocator()).hasText(expectedText);
     }
 
-    @AfterMethod
+    @AfterMethod(alwaysRun = true)
     public void cleanUpUserThreadState() {
         threadUser.remove();
     }

@@ -9,11 +9,11 @@ public class OpenAccountSuccessPage extends BaseConfirmationPage{
        super(page);
     }
 
-    public Locator successHeadingLocator() {
+    public final Locator successHeadingLocator() {
         return page.getByText("Account Opened!", new Page.GetByTextOptions().setExact(true));
     }
 
-    public Locator successDescriptionLocator() {
+    public final Locator successDescriptionLocator() {
         return page.getByText("Congratulations, your account is now open.", new Page.GetByTextOptions().setExact(true));
     }
 

@@ -11,7 +11,6 @@ import static com.microsoft.playwright.options.AriaRole.*;
 
 public class AccountsOverviewPage extends BasePage{
 
-
     public AccountsOverviewPage(Page page) {
         super(page);
     }
@@ -26,7 +25,7 @@ public class AccountsOverviewPage extends BasePage{
                 .locator("td").nth(1);
     }
 
-    public Locator defaultAccountIdLocator(){
+    private Locator defaultAccountIdLocator(){
         return page.locator("#accountTable").getByRole(LINK).first();
     }
 

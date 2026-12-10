@@ -18,7 +18,7 @@ public class LoginTest extends BaseUITestWithRegistration {
     private String password;
     private String username;
 
-    @BeforeMethod (alwaysRun = true)
+    @BeforeMethod
     private void setPreconditions() {
         loginPage = new MainPage(PlaywrightFactory.getPage()).submitLogOut();
         username = getRegisteredUser().getUsername();

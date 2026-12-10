@@ -18,14 +18,22 @@ public class ConfigurationManager {
         }
     }
 
+    private ConfigurationManager(){}
+
     public static String getProperty(String key) {
-        if(key == null){
-            throw new ConfigurationException("Property" + key + "was not found in the config properties file");
+        if(key == null || !properties.containsKey(key)) {
+            throw new ConfigurationException("Property " + key + " was not found in the config properties file");
         }
         return properties.getProperty(key);
     }
 
     public static void setProperty(String key, String value) {
-      properties.setProperty(key, value);
+        if(key == null || !properties.containsKey(key)) {
+            throw new ConfigurationException("Property " + key + " was not found in the config properties file");
+        }
+        if(value == null||value.isBlank()) {
+            throw new ConfigurationException("Value for property " + key + " cannot be null or blank");
+        }
+        properties.setProperty(key, value);
     }
 }

@@ -30,7 +30,7 @@ public class CustomerManagementTest extends BaseUITestWithRegistration {
     private User updatedUser;
     private APIRequestContext request;
 
-    @BeforeMethod (alwaysRun = true)
+    @BeforeMethod
     public void customerTestSetup(){
         mainPage = new MainPage(PlaywrightFactory.getPage());
         user =  getRegisteredUser();
